@@ -109,6 +109,8 @@
   .field input { font:inherit; width:96px; padding:8px; border:0; border-radius:10px; background:#fff; color:#10232b; text-align:center; direction:ltr; }
   .primary { background:#fff; color:#10232b; font-size:1.1rem; padding:12px; }
   .ghost { background:rgba(0,0,0,.2); color:#fff; font-size:1rem; padding:11px; }
+  .vbar { display:flex; gap:8px; margin-top:10px; }
+  .vbar button { flex:1; margin:0; }
   #health-msg { min-height:1.4em; text-align:center; font-weight:700; }
   #chart svg { width:100%; height:auto; display:block; }
   #chart text { fill:#fff; font-size:13px; }
@@ -281,7 +283,11 @@ body { overscroll-behavior:none; }
   <section class="view" id="about" hidden>
     <div class="card">
       <h2>شاهد الطريقة</h2>
-      <video id="howto" controls playsinline preload="metadata" src="walk-ar.mp4#t=0.1" style="display:block;width:100%;max-height:70vh;border-radius:12px;background:#000"></video>
+      <video id="howto" controls playsinline preload="none" poster="walk-ar.jpg" src="walk-ar.mp4" style="display:block;width:100%;aspect-ratio:9/16;max-height:72vh;border-radius:12px;background:#000"></video>
+      <div class="vbar">
+        <button class="ghost" id="v-play" aria-controls="howto">تشغيل</button>
+        <button class="ghost" id="v-replay" aria-controls="howto">من البداية</button>
+      </div>
     </div>
     <div class="card">
       <h2>ما هو المشي الياباني؟</h2>
@@ -1574,6 +1580,9 @@ function showTab(name) {
   if (name === 'me') { showProfile(); window.Cloud?.renderAccount(); }
   if (name === 'board') window.Cloud?.renderBoard();
 }
+$('v-play').onclick = () => { const v = $('howto'); if (v.paused) v.play().catch(() => {}); else v.pause(); };
+$('v-replay').onclick = () => { const v = $('howto'); v.currentTime = 0; v.play().catch(() => {}); };
+for (const e of ['play', 'pause', 'ended', 'emptied']) $('howto').addEventListener(e, () => { $('v-play').textContent = $('howto').paused ? 'تشغيل' : 'إيقاف مؤقت'; });
 $('back').onclick = () => { showTab('hub'); scrollTo(0, 0); };
 $('tab-more').onclick = () => showTab('hub');
 ['history', 'health', 'about', 'settings'].forEach(n => $('m-' + n).onclick = () => { showTab(n === 'settings' ? 'prefsview' : n); scrollTo(0, 0); });
@@ -1624,7 +1633,7 @@ const EN = {
 'يُمزج مع تنبيهات Slow وFast، ويستمر والشاشة مطفأة.':'Mixed with the Slow and Fast alerts, and keeps playing with the screen off.',
 'المظهر':'Appearance', 'تلقائي':'Automatic', 'نهاري':'Day', 'ليلي':'Night', 'تلقائي: نهاري من 6 صباحاً إلى 6 مساءً':'Automatic: day from 6 am to 6 pm',
 'إعادة الإعدادات':'Reset settings', 'اضغط مرة ثانية لإعادة الإعدادات':'Press again to reset settings', 'تمت إعادة الإعدادات ✓':'Settings reset ✓', 'أنهِ المشية الحالية أولاً.':'Finish the current walk first.',
-'شاهد الطريقة':'Watch how it works',
+'شاهد الطريقة':'Watch how it works', 'تشغيل':'Play', 'من البداية':'Replay',
 'بعد الضغط على «ابدأ» تستطيع إطفاء الشاشة ويستمر التنبيه. لا تغلق الصفحة.':'After pressing Start you can turn the screen off and the alerts continue. Do not close the page.',
 'تستطيع إطفاء الشاشة ويستمر التنبيه. لا تغلق الصفحة، وارفع صوت الجوال.':'You can turn the screen off and the alerts continue. Do not close the page, and turn your volume up.',
 'تعذّر تشغيل الصوت. اضغط «إيقاف مؤقت» ثم «متابعة».':'Could not play the sound. Press Pause, then Resume.',
@@ -1768,7 +1777,10 @@ function setLang(next) {
   document.documentElement.lang = lang;
   document.documentElement.dir = en ? 'ltr' : 'rtl';
   document.title = en ? 'Japanese Walking' : 'المشي الياباني';
-  $('howto').src = 'walk-' + lang + '.mp4#t=0.1';
+  // الفيديو العربي له صورة غلاف فلا يُحمَّل قبل التشغيل
+  $('howto').preload = en ? 'metadata' : 'none';
+  if (en) $('howto').removeAttribute('poster'); else $('howto').poster = 'walk-ar.jpg';
+  $('howto').src = en ? 'walk-en.mp4#t=0.1' : 'walk-ar.mp4';
   $('lang').textContent = en ? 'العربية' : 'English';
   $('prev-month').textContent = en ? '‹' : '›';
   $('next-month').textContent = en ? '›' : '‹';

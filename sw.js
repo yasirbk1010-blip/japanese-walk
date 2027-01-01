@@ -1,4 +1,4 @@
-const CACHE = 'walk-v32';
+const CACHE = 'walk-v33';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'js/core.js', 'js/tracker.js', 'js/config.js', 'js/cloud.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
